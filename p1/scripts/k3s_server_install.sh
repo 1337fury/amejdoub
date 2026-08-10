@@ -77,4 +77,8 @@ sudo chown vagrant:vagrant /home/vagrant/.kube/config
 sudo chmod 600 /home/vagrant/.kube/config
 
 echo "Server setup done"
-kubectl get nodes
+
+# this script runs as root (Vagrant's shell provisioner), not as the
+# vagrant user, so plain `kubectl` would look for /root/.kube/config,
+# which doesn't exist. Point it at the real kubeconfig explicitly instead.
+KUBECONFIG=/etc/rancher/k3s/k3s.yaml kubectl get nodes
