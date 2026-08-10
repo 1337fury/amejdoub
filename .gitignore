@@ -1,0 +1,14 @@
+# Vagrant runtime state — machine-specific (VM UUIDs, local paths), not part
+# of the submission, and regenerated automatically by `vagrant up`.
+.vagrant/
+
+# Vagrant box files, if ever downloaded/cached locally
+*.box
+
+# OS/editor cruft
+.DS_Store
+*.swp
+*~
+
+# VirtualBox headless runtime logs (created on every `vagrant up`)
+*.log
