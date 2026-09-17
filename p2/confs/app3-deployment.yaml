@@ -1,0 +1,27 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app: app3
+  name: app3
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: app3
+  template:
+    metadata:
+      labels:
+        app: app3
+    spec:
+      volumes:
+        - name: nginx-volume
+          configMap:
+            name: app3-config
+
+      containers:
+      - image: nginx
+        name: nginx
+        volumeMounts:
+          - name: nginx-volume
+            mountPath: /usr/share/nginx/html
