@@ -1,0 +1,6 @@
+4  kubectl create namespace playground
+    5  kubectl get namespaces
+    6  kubectl get nc
+    7  kubectl get ns
+    8  clear
+    9  kubectl config set-context --current --namespace=playground
