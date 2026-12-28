@@ -302,7 +302,7 @@ spec:
   source:
     repoURL: https://github.com/example/repository.git
     targetRevision: HEAD
-    path: p3/manifests
+    path: p3/confs/app
   destination:
     server: https://kubernetes.default.svc
     namespace: dev

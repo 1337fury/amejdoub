@@ -297,9 +297,9 @@ The current Application has this logical structure:
 ~~~text
 Application playground
   lives in: argocd
-  repository: git@github.com:1337fury/IOT-42.git
+  repository: https://github.com/1337fury/IOT-42.git
   revision: main
-  path: p3/manifests
+  path: p3/confs/app
   destination: in-cluster Kubernetes API
   namespace: dev
   sync: automated
@@ -315,6 +315,8 @@ kubectl describe application playground -n argocd
 ---
 
 ## 10. Question: Why does a private repository need a Secret?
+
+Our final setup does not use one: the repository is public and the URL is HTTPS. This is the answer if an evaluator asks about private repositories.
 
 Strong answer:
 
@@ -502,23 +504,23 @@ spec:
   selector:
     app: playground
   ports:
-    - port: 80
+    - port: 8888
       targetPort: 8888
-  type: ClusterIP
+  type: LoadBalancer
 ~~~
 
 Strong explanation:
 
 - the Service selects Pods labeled app: playground;
-- port 80 is the Service port;
+- port 8888 is the Service port;
 - targetPort 8888 is the application container port;
-- ClusterIP makes the Service reachable inside the cluster;
+- LoadBalancer makes K3s publish the port on the node, and k3d maps port 8888 of the VM to it;
 - EndpointSlices contain the ready Pod addresses selected by the Service.
 
 The traffic path is:
 
 ~~~text
-client → Service port 80 → targetPort 8888 → Pod
+curl localhost:8888 → k3d load balancer → Service port 8888 → targetPort 8888 → Pod
 ~~~
 
 Inspect it:
@@ -540,7 +542,7 @@ Use four evidence levels.
 ### Level 1: Git
 
 ~~~bash
-git show main:p3/manifests/deployment.yaml | grep image
+git show main:p3/confs/app/deployment.yaml | grep image
 ~~~
 
 Expected:
@@ -574,17 +576,11 @@ Expected: a Pod using wil42/playground:v1.
 
 ### Level 4: Application response
 
-In one terminal:
-
 ~~~bash
-kubectl port-forward -n dev svc/playground 8888:80
+curl http://localhost:8888/
 ~~~
 
-In another terminal:
-
-~~~bash
-curl http://127.0.0.1:8888
-~~~
+No port-forward is needed, so the same command keeps working after the rollout.
 
 The response is the final proof that the running application is reachable.
 
@@ -599,7 +595,7 @@ First explain the experiment:
 On the host, edit:
 
 ~~~text
-p3/manifests/deployment.yaml
+p3/confs/app/deployment.yaml
 ~~~
 
 Change only:
@@ -617,7 +613,7 @@ image: wil42/playground:v2
 Review the change:
 
 ~~~bash
-git diff -- p3/manifests/deployment.yaml
+git diff -- p3/confs/app/deployment.yaml
 ~~~
 
 The diff should show only the tag change.
@@ -625,7 +621,7 @@ The diff should show only the tag change.
 Commit and push:
 
 ~~~bash
-git add p3/manifests/deployment.yaml
+git add p3/confs/app/deployment.yaml
 git commit -m "Update playground to v2"
 git push origin main
 ~~~
@@ -653,7 +649,7 @@ kubectl get pods -n dev -o jsonpath='{range .items[*]}{.metadata.name}{" -> "}{.
 Test the response again:
 
 ~~~bash
-curl http://127.0.0.1:8888
+curl http://localhost:8888/
 ~~~
 
 The final proof is:
@@ -734,7 +730,7 @@ Strong answer:
 Experiment:
 
 ~~~bash
-git diff -- p3/manifests/deployment.yaml
+git diff -- p3/confs/app/deployment.yaml
 kubectl get application playground -n argocd
 kubectl get pods -n dev
 ~~~
@@ -864,33 +860,21 @@ Do not solve an authentication problem by making the deploy key writable. Fix th
 
 ---
 
-## 26. Defense question: Why use an SSH URL?
+## 26. Defense question: Why use an HTTPS URL?
 
 Strong answer:
 
-> The repository URL starts with git@github.com, so Git uses SSH authentication. The private key is stored in the Argo CD repository Secret, while GitHub stores the matching public key as a read-only deploy key.
-
-The URL must match the repository credential:
-
-~~~text
-Application URL:
-git@github.com:1337fury/IOT-42.git
-
-Secret URL:
-git@github.com:1337fury/IOT-42.git
-~~~
-
-A mismatch can prevent Argo CD from selecting the credential.
+> The repository is public, so Argo CD can read it over HTTPS without any credentials. An SSH URL would need a private key even for a public repository.
 
 ---
 
-## 27. Defense question: Why is the repository private now?
+## 27. Defense question: Why must the repository be public?
 
 Strong answer:
 
-> It is private temporarily during development. I configured a dedicated read-only deploy key so Argo CD can access it. Before the final evaluation, I will make the repository public and rename it so its name contains the group member's intra login, as required by the subject. I will then update the repository URL in the Application if necessary and retest synchronization.
+> The subject requires a public GitHub repository with the login of a group member in its name. It also means Argo CD needs no Secret or deploy key to read it.
 
-Do not claim that a temporary private repository already satisfies the final subject requirement.
+If the repository is private, the Application stays Unknown with "authentication required: Repository not found".
 
 ---
 
@@ -995,15 +979,14 @@ kubectl get endpointslice -n dev \
 
 ~~~bash
 git log --oneline -5
-git show main:p3/manifests/deployment.yaml | grep image
+git show main:p3/confs/app/deployment.yaml | grep image
 kubectl get pods -n dev -o jsonpath='{range .items[*]}{.metadata.name}{" -> "}{.spec.containers[*].image}{"\n"}{end}'
 ~~~
 
 ### Application proof
 
 ~~~bash
-kubectl port-forward -n dev svc/playground 8888:80
-curl http://127.0.0.1:8888
+curl http://localhost:8888/
 ~~~
 
 ---
@@ -1150,7 +1133,7 @@ Answer these aloud without reading:
 6. What does an Application object describe?
 7. Why is the Application object in argocd?
 8. Why are the Deployment and Service in dev?
-9. How does Argo CD read the private repository?
+9. How does Argo CD read the repository without credentials?
 10. What does Synced mean?
 11. What does Healthy mean?
 12. What happens when the Pod is deleted?
@@ -1179,14 +1162,6 @@ Before the final evaluation:
 - confirm the v1 and v2 tags are visible and different;
 - test the complete Git change and synchronization flow again;
 - keep the deployment manifest and application response available as evidence.
-
-The temporary development state is:
-
-~~~text
-private repository
-read-only deploy key
-Application points to IOT-42
-~~~
 
 The final evaluation state must satisfy the subject:
 

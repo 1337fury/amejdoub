@@ -185,7 +185,7 @@ These describe the k3d management layer.
 Create the cluster only if it does not already exist:
 
 ~~~bash
-k3d cluster create iot-p3 --servers 1 --agents 0
+k3d cluster create iot-p3 -p "8888:8888@loadbalancer"
 ~~~
 
 Do not repeat the create command when the cluster already exists.
@@ -194,7 +194,7 @@ Reset a disposable learning cluster only when you intentionally want a reset:
 
 ~~~bash
 k3d cluster delete iot-p3
-k3d cluster create iot-p3 --servers 1 --agents 0
+k3d cluster create iot-p3 -p "8888:8888@loadbalancer"
 ~~~
 
 After deletion, Kubernetes objects inside the cluster are gone. Git files remain on disk, but resources must be applied again or recovered by Argo CD.

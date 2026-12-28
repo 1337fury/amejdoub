@@ -245,7 +245,7 @@ spec:
   source:
     repoURL: https://github.com/<public-repo>.git
     targetRevision: HEAD
-    path: p3/manifests
+    path: p3/confs/app
   destination:
     server: https://kubernetes.default.svc
     namespace: dev
