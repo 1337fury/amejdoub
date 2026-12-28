@@ -7,9 +7,9 @@ spec:
   project: default
 
   source:
-    repoURL: git@github.com:1337fury/IOT-42.git
+    repoURL: https://github.com/1337fury/IOT-42.git
     targetRevision: main
-    path: p3/manifests
+    path: p3/confs/app
 
   destination:
     server: https://kubernetes.default.svc
