@@ -17,6 +17,6 @@ spec:
     spec:
       containers:
         - name: playground
-          image: wil42/playground:v2   # change to v2 to update the app
+          image: wil42/playground:v1   # change to v2 to update the app
           ports:
             - containerPort: 8888
