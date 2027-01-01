@@ -1,0 +1,6 @@
+# Our changes to argocd-cm, the settings of Argo CD (added by setup.sh)
+data:
+  # check GitHub every 20 seconds (default: 2 to 3 minutes)
+  timeout.reconciliation: 20s
+  # no random extra delay
+  timeout.reconciliation.jitter: 0s

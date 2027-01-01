@@ -1,11 +1,14 @@
+# Opens the app on port 8888. Copy of iot-ochouati/app, which is the one Argo CD reads
 apiVersion: v1
 kind: Service
 metadata:
   name: playground
 spec:
+  # LoadBalancer: reachable from outside the cluster
+  type: LoadBalancer
+  # send the traffic to the pods that have this label
   selector:
     app: playground
   ports:
-    - port: 8888
-      targetPort: 8888
-  type: LoadBalancer
+    - port: 8888         # port of the service
+      targetPort: 8888   # port of the app in the pod

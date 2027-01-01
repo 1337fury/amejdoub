@@ -1,39 +1,43 @@
 #!/bin/bash
 
-# script to create the k3d cluster, install Argo CD and deploy the app
+# Creates the cluster, installs Argo CD and deploys the app.
+# Run install.sh first. To run this again, delete the cluster first: make clean
 
+# stop at the first error
 set -e
 
 # go to the p3 folder, so the script works from anywhere
 cd "$(dirname "$0")/.."
 
-echo "Creating the cluster..."
-# port 8888 of the VM goes to port 8888 of the cluster
-k3d cluster create iot-p3 -p "8888:8888@loadbalancer"
+CLUSTER=iot-p3
+ARGOCD_URL=https://raw.githubusercontent.com/argoproj/argo-cd/stable/manifests/install.yaml
 
-echo "Creating the namespaces..."
+echo "[1/5] Creating the cluster..."
+# port 8888 of the VM goes to port 8888 of the cluster
+k3d cluster create $CLUSTER -p "8888:8888@loadbalancer"
 kubectl create namespace argocd
 kubectl create namespace dev
 
-echo "Installing Argo CD..."
-# --server-side because the Argo CD CRDs are too big for a normal apply
-kubectl apply -n argocd --server-side --force-conflicts -f https://raw.githubusercontent.com/argoproj/argo-cd/stable/manifests/install.yaml
+echo "[2/5] Installing Argo CD..."
+# --server-side: the Argo CD files are too big for a normal apply
+kubectl apply -n argocd --server-side --force-conflicts -f $ARGOCD_URL
 
-# check github every 20 seconds
-kubectl patch configmap argocd-cm -n argocd --type merge -p '{"data":{"timeout.reconciliation":"20s","timeout.reconciliation.jitter":"0s"}}'
-# restart them to read the new config
-kubectl rollout restart deployment/argocd-repo-server statefulset/argocd-application-controller -n argocd
+echo "[3/5] Making Argo CD check GitHub every 20 seconds..."
+kubectl patch configmap argocd-cm -n argocd --type merge --patch-file confs/argocd-cm.yaml
+# the controller reads this setting only when it starts
+kubectl rollout restart statefulset/argocd-application-controller -n argocd
+# the repo-server remembers GitHub's last answer. It must forget it before
+# the next check (10s < 20s), or every second check sees the old answer
+kubectl set env deployment/argocd-repo-server -n argocd ARGOCD_RECONCILIATION_TIMEOUT=10s
 
-echo "Waiting for Argo CD, this can take a few minutes..."
-kubectl wait --for=condition=Available deployment --all -n argocd --timeout=600s
-kubectl rollout status statefulset/argocd-application-controller -n argocd --timeout=600s
+echo "[4/5] Waiting for Argo CD, this can take a few minutes..."
+kubectl rollout status deployment -n argocd --timeout=600s
+kubectl rollout status statefulset -n argocd --timeout=600s
 
-echo "Deploying the app..."
+echo "[5/5] Deploying the app..."
+# we only give Argo CD the address of our GitHub repo, it deploys the rest
 kubectl apply -f confs/application.yaml
 
-PASSWORD=$(kubectl get secret argocd-initial-admin-secret -n argocd -o jsonpath='{.data.password}' | base64 -d)
-
 echo "Setup done"
-echo "App: curl http://localhost:8888/"
-echo "Argo CD: kubectl port-forward -n argocd svc/argocd-server 8080:443"
-echo "Then open https://localhost:8080 (user: admin, password: $PASSWORD)"
+echo "App:     make test   (http://localhost:8888/, ready in about a minute)"
+echo "Argo CD: make ui     (https://localhost:8080, user: admin)"

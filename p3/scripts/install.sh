@@ -1,34 +1,35 @@
 #!/bin/bash
 
-# script to install docker, kubectl and k3d on the VM
+# Installs the tools on the VM: Docker, kubectl and k3d.
+# A tool that is already installed is skipped.
 
+# stop at the first error
 set -e
 
-echo "Installing basic packages..."
+echo "[1/4] Installing basic packages..."
 sudo apt-get update
 sudo apt-get install -y curl git ca-certificates
 
+echo "[2/4] Installing Docker..."
 if ! command -v docker > /dev/null
 then
-    echo "Installing docker..."
     curl -fsSL https://get.docker.com | sudo sh
 fi
-
-# to use docker without sudo
+# allow this user to run docker without sudo
 sudo usermod -aG docker $USER
 
+echo "[3/4] Installing kubectl..."
 if ! command -v kubectl > /dev/null
 then
-    echo "Installing kubectl..."
-    KUBECTL_VERSION=$(curl -fsSL https://dl.k8s.io/release/stable.txt)
-    curl -fLO "https://dl.k8s.io/release/$KUBECTL_VERSION/bin/linux/amd64/kubectl"
+    VERSION=$(curl -fsSL https://dl.k8s.io/release/stable.txt)
+    curl -fLO "https://dl.k8s.io/release/$VERSION/bin/linux/amd64/kubectl"
     chmod +x kubectl
     sudo mv kubectl /usr/local/bin/kubectl
 fi
 
+echo "[4/4] Installing k3d..."
 if ! command -v k3d > /dev/null
 then
-    echo "Installing k3d..."
     curl -fsSL https://raw.githubusercontent.com/k3d-io/k3d/main/install.sh | bash
 fi
 
@@ -37,4 +38,4 @@ docker --version
 kubectl version --client
 k3d version
 
-echo "Done. Log out and log in again, then run setup.sh"
+echo "Done. Next step: make setup"

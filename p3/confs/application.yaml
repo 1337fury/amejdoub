@@ -1,3 +1,4 @@
+# Tells Argo CD which GitHub folder to deploy, and where
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
@@ -6,14 +7,17 @@ metadata:
 spec:
   project: default
 
+  # FROM: the folder "app", on the branch "main" of this repo
   source:
     repoURL: https://github.com/flutterde/iot-ochouati.git
     targetRevision: main
     path: app
 
+  # TO: the namespace "dev" of this same cluster
   destination:
     server: https://kubernetes.default.svc
     namespace: dev
 
+  # deploy every new commit automatically
   syncPolicy:
     automated: {}
