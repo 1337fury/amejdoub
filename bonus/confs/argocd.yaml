@@ -1,0 +1,14 @@
+# Opens the Argo CD page on port 8091, without port-forward
+apiVersion: v1
+kind: Service
+metadata:
+  name: argocd-ui
+spec:
+  # LoadBalancer: reachable from outside the cluster
+  type: LoadBalancer
+  # send the traffic to the Argo CD web server
+  selector:
+    app.kubernetes.io/name: argocd-server
+  ports:
+    - port: 8091         # port of the service
+      targetPort: 8080   # port of Argo CD in the pod

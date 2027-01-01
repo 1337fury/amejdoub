@@ -11,8 +11,9 @@ cd "$(dirname "$0")/.."
 
 CLUSTER=iot-p3
 
-echo "[1/5] Opening port 8090 on the cluster..."
-k3d cluster edit $CLUSTER --port-add "8090:8090@loadbalancer"
+echo "[1/5] Opening the ports: 8090 for GitLab, 8091 for Argo CD..."
+k3d cluster edit $CLUSTER --port-add "8090:8090@loadbalancer" --port-add "8091:8091@loadbalancer"
+kubectl apply -n argocd -f confs/argocd.yaml
 
 echo "[2/5] Installing GitLab..."
 kubectl create namespace gitlab
@@ -45,5 +46,7 @@ kubectl label secret gitlab-repo -n argocd argocd.argoproj.io/secret-type=reposi
 kubectl apply -f confs/application.yaml
 
 echo "Setup done"
-echo "GitLab: http://localhost:8090/ (user: root, password: make password)"
-echo "App:    make test"
+echo "GitLab:    http://localhost:8090/"
+echo "Argo CD:   https://localhost:8091/"
+echo "App:       http://localhost:8888/"
+echo "Passwords: make password"
