@@ -11,6 +11,14 @@ cd "$(dirname "$0")/.."
 
 CLUSTER=iot-p3
 
+# already installed: stop here, opening the same ports twice breaks the cluster
+if kubectl get namespace gitlab > /dev/null 2>&1
+then
+    echo "GitLab is already in the cluster, nothing to do."
+    echo "To start over: make clean, then make"
+    exit 0
+fi
+
 echo "[1/5] Opening the ports: 8090 for GitLab, 8091 for Argo CD..."
 k3d cluster edit $CLUSTER --port-add "8090:8090@loadbalancer" --port-add "8091:8091@loadbalancer"
 kubectl apply -n argocd -f confs/argocd.yaml
