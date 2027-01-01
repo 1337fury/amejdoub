@@ -300,9 +300,9 @@ metadata:
 spec:
   project: default
   source:
-    repoURL: https://github.com/example/repository.git
-    targetRevision: HEAD
-    path: p3/confs/app
+    repoURL: https://github.com/flutterde/iot-ochouati.git
+    targetRevision: main
+    path: app
   destination:
     server: https://kubernetes.default.svc
     namespace: dev

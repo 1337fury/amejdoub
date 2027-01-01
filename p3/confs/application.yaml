@@ -7,9 +7,9 @@ spec:
   project: default
 
   source:
-    repoURL: https://github.com/1337fury/IOT-42.git
+    repoURL: https://github.com/flutterde/iot-ochouati.git
     targetRevision: main
-    path: p3/confs/app
+    path: app
 
   destination:
     server: https://kubernetes.default.svc

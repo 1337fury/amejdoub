@@ -297,13 +297,15 @@ The current Application has this logical structure:
 ~~~text
 Application playground
   lives in: argocd
-  repository: https://github.com/1337fury/IOT-42.git
+  repository: https://github.com/flutterde/iot-ochouati.git
   revision: main
-  path: p3/confs/app
+  path: app
   destination: in-cluster Kubernetes API
   namespace: dev
   sync: automated
 ~~~
+
+The app manifests live in their own repository, iot-ochouati. amejdoub holds the scripts and the Application file, and pushing to amejdoub deploys nothing.
 
 Inspect it:
 
@@ -331,19 +333,19 @@ Kubernetes Secret in argocd
   ↓ authenticates with
 GitHub deploy key
   ↓ reads
-private IOT-42 repository
+private repository
 ~~~
 
 Evidence without exposing the key:
 
 ~~~bash
-kubectl describe secret iot42-repo -n argocd
+kubectl describe secret <repo-secret> -n argocd
 ~~~
 
 Never run this during a public demonstration:
 
 ~~~bash
-kubectl get secret iot42-repo -n argocd -o yaml
+kubectl get secret <repo-secret> -n argocd -o yaml
 ~~~
 
 That prints encoded secret data. Base64 is encoding, not encryption.
@@ -541,8 +543,10 @@ Use four evidence levels.
 
 ### Level 1: Git
 
+Run this from the iot-ochouati folder:
+
 ~~~bash
-git show main:p3/confs/app/deployment.yaml | grep image
+git show main:app/deployment.yaml | grep image
 ~~~
 
 Expected:
@@ -592,10 +596,10 @@ First explain the experiment:
 
 > I will change only the image tag in Git. I will not use kubectl set image because that would change the live cluster directly and bypass the GitOps source of truth.
 
-On the host, edit:
+In the iot-ochouati repository (not amejdoub), edit:
 
 ~~~text
-p3/confs/app/deployment.yaml
+app/deployment.yaml
 ~~~
 
 Change only:
@@ -610,10 +614,10 @@ to:
 image: wil42/playground:v2
 ~~~
 
-Review the change:
+Review the change, from the iot-ochouati folder:
 
 ~~~bash
-git diff -- p3/confs/app/deployment.yaml
+git diff -- app/deployment.yaml
 ~~~
 
 The diff should show only the tag change.
@@ -621,7 +625,7 @@ The diff should show only the tag change.
 Commit and push:
 
 ~~~bash
-git add p3/confs/app/deployment.yaml
+git add app/deployment.yaml
 git commit -m "Update playground to v2"
 git push origin main
 ~~~
@@ -727,10 +731,10 @@ Strong answer:
 
 > Argo CD cannot see an unpushed local change because it watches the configured remote repository and revision. The local file changes, but the cluster should not change. This is an important proof that Git is the source of truth.
 
-Experiment:
+Experiment, from the iot-ochouati folder:
 
 ~~~bash
-git diff -- p3/confs/app/deployment.yaml
+git diff -- app/deployment.yaml
 kubectl get application playground -n argocd
 kubectl get pods -n dev
 ~~~
@@ -744,7 +748,7 @@ Then restore or commit the file. Never leave the repository in an accidental sta
 If the Application points to a nonexistent path:
 
 ~~~text
-p3/wrong-path
+wrong-path
 ~~~
 
 Argo CD cannot render the desired manifests.
@@ -828,7 +832,7 @@ Explain:
 If the repository Secret is missing or wrong:
 
 ~~~bash
-kubectl get secret iot42-repo -n argocd
+kubectl get secret <repo-secret> -n argocd
 kubectl get application playground -n argocd
 kubectl describe application playground -n argocd
 kubectl logs -n argocd deployment/argocd-repo-server
@@ -884,7 +888,7 @@ Strong answer:
 
 > The Application uses targetRevision main, so Argo CD reads the main branch. A commit pushed to another branch will not affect this Application unless the target revision is changed.
 
-Evidence:
+Evidence, from the iot-ochouati folder:
 
 ~~~bash
 git branch --show-current
@@ -977,9 +981,11 @@ kubectl get endpointslice -n dev \
 
 ### GitOps proof
 
+Run the git commands from the iot-ochouati folder:
+
 ~~~bash
 git log --oneline -5
-git show main:p3/confs/app/deployment.yaml | grep image
+git show main:app/deployment.yaml | grep image
 kubectl get pods -n dev -o jsonpath='{range .items[*]}{.metadata.name}{" -> "}{.spec.containers[*].image}{"\n"}{end}'
 ~~~
 
@@ -1089,7 +1095,7 @@ Deliver the final demonstration in this order:
 7. Explain its Git repository, branch, path, and dev destination.
 8. Show the v1 image in Git and the running Pod.
 9. Show the application response.
-10. Change only v1 to v2 in Git.
+10. Change only v1 to v2 in iot-ochouati.
 11. Commit and push.
 12. Show Argo CD detecting and synchronizing the change.
 13. Show the new Pod or rollout.
@@ -1152,10 +1158,10 @@ If you can answer these using the personal answer template, you are not merely o
 
 Before the final evaluation:
 
-- make the GitHub repository public;
-- rename the repository so its name contains abdeel-o;
-- update the Application repository URL if the name changes;
-- confirm the repository contains p1, p2, and p3 at the required root paths;
+- confirm the iot-ochouati repository is public and its name contains the login of a group member;
+- confirm the Application repository URL points to iot-ochouati;
+- set app/deployment.yaml in iot-ochouati back to v1 and push, so the change to v2 can be shown;
+- confirm the amejdoub repository contains p1, p2, and p3 at the required root paths;
 - remove temporary credentials and debug files from Git;
 - never commit the Argo CD private key;
 - never commit kubeconfigs or private keys;
@@ -1167,8 +1173,8 @@ The final evaluation state must satisfy the subject:
 
 ~~~text
 public repository
-repository name contains abdeel-o
-Application points to the final repository URL
+repository name contains a group member's login (iot-ochouati)
+Application points to the iot-ochouati URL
 v1 and v2 proof works
 ~~~
 

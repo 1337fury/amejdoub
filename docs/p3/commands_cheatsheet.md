@@ -61,28 +61,28 @@ Before running the check, answer:
 
 ---
 
-## 3. Entering and controlling the P3 VM
+## 3. Running P3 and checking the VM
 
-Run these on the host machine:
+P3 does not use Vagrant. Create the Linux VM yourself, open a terminal in it, and run everything from the p3 folder:
 
 ~~~bash
-cd /home/fury/Desktop/1337/IOT/p3
-vagrant status
-vagrant up --no-provision
-vagrant ssh abdeel-oS-p3
+cd p3
+make            # install the tools, then create the cluster and deploy
+make status     # nodes, Argo CD application, app pods
+make test       # curl http://localhost:8888/
 ~~~
 
 Useful lifecycle commands:
 
 ~~~bash
-vagrant halt
-vagrant reload
-vagrant destroy
+make setup      # create the cluster and deploy, tools already installed
+make clean      # delete the cluster
+make re         # delete the cluster and set it up again
 ~~~
 
-'vagrant destroy' is destructive. It removes the VM, but not project files. Do not use it as a routine health check.
+'make clean' is destructive. It removes the cluster, but not project files. Do not use it as a routine health check.
 
-Inside the VM:
+Check the VM itself:
 
 ~~~bash
 hostname
@@ -102,7 +102,7 @@ These answer different questions:
 - 'df -h': is disk space exhausted?
 - 'free -h': is memory exhausted?
 
-Prediction: if 'vagrant ssh' succeeds but 'docker ps' fails, which layer is broken?
+Prediction: if the VM terminal works but 'docker ps' fails, which layer is broken?
 
 ---
 
@@ -474,7 +474,6 @@ When a command fails, go from bottom to top.
 
 ~~~bash
 hostname
-vagrant status
 ip a
 df -h
 free -h

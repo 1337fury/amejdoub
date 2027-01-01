@@ -123,8 +123,7 @@ VMs.
 
 | Tool | Responsibility |
 | --- | --- |
-| Vagrant | Creates the Ubuntu VM |
-| Docker | Runs containers on that VM |
+| Docker | Runs containers on the VM (created by hand, p3 does not use Vagrant) |
 | K3s | Provides Kubernetes inside the k3d nodes |
 | k3d | Creates and manages K3s-in-Docker clusters |
 | kubectl | Client for the selected Kubernetes API |
@@ -243,9 +242,9 @@ metadata:
 spec:
   project: default
   source:
-    repoURL: https://github.com/<public-repo>.git
-    targetRevision: HEAD
-    path: p3/confs/app
+    repoURL: https://github.com/flutterde/iot-ochouati.git
+    targetRevision: main
+    path: app
   destination:
     server: https://kubernetes.default.svc
     namespace: dev
