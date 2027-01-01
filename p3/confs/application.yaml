@@ -7,11 +7,11 @@ metadata:
 spec:
   project: default
 
-  # FROM: the folder "app", on the branch "main" of this repo
+  # FROM: the folder "p3/confs/app", on the branch "main" of this repo
   source:
-    repoURL: https://github.com/flutterde/iot-ochouati.git
+    repoURL: https://github.com/1337fury/amejdoub.git
     targetRevision: main
-    path: app
+    path: p3/confs/app
 
   # TO: the namespace "dev" of this same cluster
   destination:

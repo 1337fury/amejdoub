@@ -1,4 +1,4 @@
-# Opens the app on port 8888. Copy of iot-ochouati/app, which is the one Argo CD reads
+# Opens the app on port 8888. Argo CD reads this file from GitHub
 apiVersion: v1
 kind: Service
 metadata:

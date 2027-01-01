@@ -1,4 +1,4 @@
-# Runs the app. Copy of iot-ochouati/app, which is the one Argo CD reads
+# Runs the app. Argo CD reads this file from GitHub
 apiVersion: apps/v1
 kind: Deployment
 metadata:
