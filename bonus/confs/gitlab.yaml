@@ -1,0 +1,80 @@
+# GitLab in one pod: the disk, the pod, and the service to reach it
+
+# The disk: keeps the GitLab data when the pod restarts
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: gitlab-data
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: 10Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: gitlab
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: gitlab
+  template:
+    metadata:
+      labels:
+        app: gitlab
+    spec:
+      containers:
+        - name: gitlab
+          # official image, latest version
+          image: gitlab/gitlab-ce:latest
+          # do not download it again at each restart
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8090
+          env:
+            # password of the user "root", created by setup.sh
+            - name: GITLAB_ROOT_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: gitlab-root-password
+                  key: password
+            # address of GitLab, then settings to use less memory
+            - name: GITLAB_OMNIBUS_CONFIG
+              value: |
+                external_url 'http://localhost:8090'
+                puma['worker_processes'] = 0
+                sidekiq['concurrency'] = 5
+                prometheus_monitoring['enable'] = false
+          # the pod is ready when the login page answers
+          readinessProbe:
+            httpGet:
+              path: /users/sign_in
+              port: 8090
+            periodSeconds: 10
+            timeoutSeconds: 5
+          volumeMounts:
+            - name: data
+              mountPath: /etc/gitlab
+              subPath: config
+            - name: data
+              mountPath: /var/opt/gitlab
+              subPath: data
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: gitlab-data
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: gitlab
+spec:
+  # LoadBalancer: reachable from outside the cluster
+  type: LoadBalancer
+  selector:
+    app: gitlab
+  ports:
+    - port: 8090
+      targetPort: 8090

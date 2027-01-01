@@ -1,0 +1,22 @@
+# Runs the app. setup.sh pushes this file to GitLab, where Argo CD reads it
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: playground
+spec:
+  replicas: 1
+  # manage the pods that have this label
+  selector:
+    matchLabels:
+      app: playground
+  # how to create each pod
+  template:
+    metadata:
+      labels:
+        app: playground
+    spec:
+      containers:
+        - name: playground
+          image: wil42/playground:v1   # change to v2 to update the app
+          ports:
+            - containerPort: 8888

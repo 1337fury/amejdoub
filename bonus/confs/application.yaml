@@ -1,0 +1,24 @@
+# Same Application as in p3, but it reads our local GitLab instead of GitHub
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: playground
+  namespace: argocd
+spec:
+  project: default
+
+  # FROM: the folder "app", on the branch "main" of the GitLab project
+  # (address inside the cluster: <service>.<namespace>.svc)
+  source:
+    repoURL: http://gitlab.gitlab.svc:8090/root/playground.git
+    targetRevision: main
+    path: app
+
+  # TO: the namespace "dev" of this same cluster
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: dev
+
+  # deploy every new commit automatically
+  syncPolicy:
+    automated: {}
