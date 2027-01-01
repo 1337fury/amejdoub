@@ -1,7 +1,7 @@
 #!/bin/bash
 
 # Adds GitLab to the cluster of p3, and makes Argo CD read it instead of GitHub.
-# Run p3 first: cd ../p3 && make
+# Needs the cluster of p3: "make" builds it first if it is missing.
 
 # stop at the first error
 set -e

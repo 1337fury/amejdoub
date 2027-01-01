@@ -1,12 +1,16 @@
-# Run p3 first (cd ../p3 && make), the bonus adds GitLab to its cluster.
+# Adds GitLab to the cluster of p3. If there is no cluster yet, builds p3 first.
 #
-# make            install GitLab and connect Argo CD to it
+# make            build p3 if needed, install GitLab and connect Argo CD to it
 # make status     show GitLab, Argo CD and the app
 # make test       call the app
 # make password   show the addresses, users and passwords of GitLab and Argo CD
 # make clean      delete the cluster (p3 included)
 
-all: setup
+all: p3 setup
+
+# if the cluster does not exist, run "make" in p3
+p3:
+	@sg docker -c "k3d cluster get iot-p3" > /dev/null 2>&1 || $(MAKE) -C ../p3
 
 # "sg docker" uses the docker group right away, without logging out after install
 setup:
@@ -29,4 +33,4 @@ password:
 clean:
 	sg docker -c "k3d cluster delete iot-p3"
 
-.PHONY: all setup status test password clean
+.PHONY: all p3 setup status test password clean
